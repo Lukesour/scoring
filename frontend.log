@@ -1,0 +1,13 @@
+
+> frontend@0.1.0 dev
+> next dev --turbopack
+
+ ⚠ Port 3000 is in use by process 18459, using available port 3003 instead.
+   ▲ Next.js 15.5.3 (Turbopack)
+   - Local:        http://localhost:3003
+   - Network:      http://192.168.1.68:3003
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 759ms
+[?25h
