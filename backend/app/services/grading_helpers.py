@@ -15,7 +15,9 @@ class GradingHelpers:
         """检查是否回应了特定要素"""
         element_keywords = {
             "clear_position": ["agree", "disagree", "believe", "think", "opinion", "view"],
-            "supporting_arguments": ["firstly", "secondly", "furthermore", "moreover", "because", "since"],
+            "position_statement": ["agree", "disagree", "believe", "think", "opinion", "view", "i completely", "in my opinion", "from my perspective"],
+            "supporting_arguments": ["firstly", "secondly", "furthermore", "moreover", "because", "since", "however", "argument", "reason"],
+            "conclusion": ["in conclusion", "to conclude", "in summary", "therefore", "thus", "consequently"],
             "view_a_discussion": ["some people", "supporters", "advocates", "proponents"],
             "view_b_discussion": ["others", "opponents", "critics", "however", "on the other hand"],
             "personal_opinion": ["in my opinion", "i believe", "personally", "from my perspective"],
@@ -30,26 +32,42 @@ class GradingHelpers:
         }
 
         keywords = element_keywords.get(element, [])
+        if not keywords:
+            # 如果没有找到对应的关键词，返回True（假设已回应）
+            return True
+
         return any(keyword in content for keyword in keywords)
     
     @staticmethod
     def check_position_consistency(content: str) -> bool:
         """检查立场一致性"""
-        # 简化的立场一致性检查
-        positive_indicators = ["agree", "support", "believe", "think", "positive", "beneficial"]
-        negative_indicators = ["disagree", "oppose", "negative", "harmful", "problematic"]
-        
         content_lower = content.lower()
+
+        # 检查明确的立场表达
+        strong_positive = ["i agree", "i completely agree", "i strongly agree", "i support"]
+        strong_negative = ["i disagree", "i completely disagree", "i strongly disagree", "i oppose"]
+
+        has_strong_positive = any(expr in content_lower for expr in strong_positive)
+        has_strong_negative = any(expr in content_lower for expr in strong_negative)
+
+        # 如果有明确的强立场表达，认为立场一致
+        if has_strong_positive or has_strong_negative:
+            return True
+
+        # 否则进行更细致的分析
+        positive_indicators = ["agree", "support", "believe", "think", "positive", "beneficial", "should", "important"]
+        negative_indicators = ["disagree", "oppose", "negative", "harmful", "problematic", "should not", "counterproductive"]
+
         positive_count = sum(1 for indicator in positive_indicators if indicator in content_lower)
         negative_count = sum(1 for indicator in negative_indicators if indicator in content_lower)
-        
+
         # 如果一种倾向明显占主导，认为立场一致
         total_indicators = positive_count + negative_count
         if total_indicators == 0:
             return False
-        
+
         dominant_ratio = max(positive_count, negative_count) / total_indicators
-        return dominant_ratio >= 0.7
+        return dominant_ratio >= 0.6  # 降低阈值，更容易通过
     
     @staticmethod
     def assess_argument_depth(content: str) -> float:

@@ -1,0 +1,82 @@
+{
+  "detailed_analysis": {
+    "task_response": {
+      "issues": [
+        "论点表达过于简单，缺乏深入分析。",
+        "论证逻辑薄弱，缺乏有力支撑。",
+        "缺乏对“政府”角色的反驳，论证不够全面。"
+      ],
+      "suggestions": [
+        "深入分析公司和个人承担污染治理费用的原因，例如责任归属、激励机制等。",
+        "提供具体案例，说明公司和个人付费治理污染的实际效果。",
+        "明确指出政府在污染治理中的局限性，并进行反驳。"
+      ]
+    },
+    "coherence_cohesion": {
+      "issues": [
+        "段落结构不清晰，缺乏主题句。",
+        "连接词使用过于简单，导致逻辑关系不明确。",
+        "句子之间缺乏流畅的过渡。"
+      ],
+      "suggestions": [
+        "每个段落设置明确的主题句，概括段落核心观点。",
+        "使用更丰富的连接词，例如'therefore', 'consequently', 'however', 'in contrast'等。",
+        "使用代词指代或重复关键词，使句子之间更紧密地联系起来。"
+      ]
+    },
+    "lexical_resource": {
+      "issues": [
+        "词汇重复使用，例如“pay”、“pollution”。",
+        "词汇选择较为简单，缺乏高级词汇。",
+        "表达不够精准，影响理解。"
+      ],
+      "suggestions": [
+        "使用同义词替换，例如“fund”、“remediate”、“contamination”。",
+        "学习并运用更高级的词汇，例如“liability”、“incentive”、“sustainable”。",
+        "注意词汇的搭配和语境，确保表达准确。"
+      ]
+    },
+    "grammatical_accuracy": {
+      "issues": [
+        "存在明显的语法错误，例如主谓不一致、时态错误。",
+        "句子结构简单，缺乏复杂句式。",
+        "标点符号使用不规范。"
+      ],
+      "suggestions": [
+        "仔细检查语法错误，特别是主谓一致、时态、冠词等。",
+        "尝试使用复杂句式，例如定语从句、状语从句、倒装句等。",
+        "规范标点符号的使用，例如逗号、句号、冒号等。"
+      ]
+    }
+  },
+  "key_improvements": [
+    {
+      "original": "And I think the opinion is right especially when companies and individuals pay to what cost to the society.",
+      "improved": "I strongly agree with this view, particularly considering the societal costs associated with pollution.",
+      "explanation": "更正式、更准确的表达，避免口语化。"
+    },
+    {
+      "original": "Because if nobody pay to clean the pollution, the environment will be damaged and human will extinct.",
+      "improved": "Without financial responsibility from polluters, environmental degradation could lead to severe consequences, potentially endangering human survival.",
+      "explanation": "更严谨的逻辑表达，避免过于绝对的结论。"
+    }
+  ],
+  "priority_suggestions": [
+    {
+      "priority": "high",
+      "description": "大幅提升语法准确性，避免低级错误。",
+      "examples": [
+        "'pay to what cost' 改为 'bear the cost' 或 'cover the expenses'。",
+        "注意主谓一致，例如 'The profits is' 改为 'The profits are'。"
+      ]
+    },
+    {
+      "priority": "medium",
+      "description": "扩展词汇量，避免重复使用简单词汇。",
+      "examples": [
+        "用 'remediate' 或 'address' 替换 'clean'。",
+        "用 'contamination' 或 'environmental damage' 替换 'pollution'。"
+      ]
+    }
+  ]
+}

@@ -10,7 +10,10 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.models.essay import Essay, GradingResult
 from app.services.ai_client import ai_client
+from app.services.comment_formatter import comment_formatter
 from app.services.enhanced_grading_service import enhanced_grading_service
+from app.services.ai_driven_grading_service import ai_driven_grading_service
+from app.services.standards_based_grading_service import standards_based_grading_service
 from app.services.grading_helpers import GradingHelpers
 
 logger = logging.getLogger(__name__)
@@ -25,11 +28,32 @@ class GradingService:
     def __init__(self):
         self.dimensions = ["TR", "CC", "LR", "GRA"]
     
-    async def grade_essay(self, essay_id: int, use_enhanced: bool = True) -> Dict[str, Any]:
-        """完整的作文评分流程 - 支持增强模式"""
-        if use_enhanced:
-            logger.info(f"Using enhanced grading service for essay {essay_id}")
-            return await enhanced_grading_service.grade_essay_enhanced(essay_id)
+    async def grade_essay(self, essay_id: int, use_enhanced: bool = True, use_ai_driven: bool = True, use_standards_based: bool = True) -> Dict[str, Any]:
+        """完整的作文评分流程 - 支持多种评分模式，优先使用AI驱动评分"""
+        try:
+            # 第一优先级：使用AI驱动的评分方法（更依赖大模型）
+            if use_ai_driven:
+                logger.info(f"Using AI-driven grading service for essay {essay_id}")
+                try:
+                    return await ai_driven_grading_service.grade_essay_ai_driven(essay_id)
+                except Exception as ai_error:
+                    logger.warning(f"AI-driven grading failed, falling back to standards-based: {str(ai_error)}")
+                    if use_standards_based:
+                        return await standards_based_grading_service.grade_essay_standards_based(essay_id)
+
+            # 第二优先级：使用基于官方标准的评分（不依赖AI API，更可靠）
+            if use_standards_based:
+                logger.info(f"Using standards-based grading service for essay {essay_id}")
+                return await standards_based_grading_service.grade_essay_standards_based(essay_id)
+
+            # 第三优先级：备用增强评分方法
+            if use_enhanced:
+                logger.info(f"Using enhanced grading service for essay {essay_id}")
+                return await enhanced_grading_service.grade_essay_enhanced(essay_id)
+
+        except Exception as e:
+            logger.error(f"Advanced grading methods failed for essay {essay_id}: {str(e)}")
+            logger.info(f"Falling back to basic grading for essay {essay_id}")
 
         # 原有的基础评分流程
         db = SessionLocal()
@@ -82,6 +106,15 @@ class GradingService:
             # 计算处理时间
             processing_time = time.time() - start_time
 
+            # 格式化评语 - 将JSON格式转换为用户友好的显示格式
+            raw_comment = overall_comment_result.get("text", "")
+            formatted_comment_result = comment_formatter.parse_and_format_comment(raw_comment)
+
+            # 使用格式化后的评语，如果格式化失败则使用原始评语
+            final_comment = formatted_comment_result.get("formatted_comment", raw_comment)
+
+            logger.info(f"Comment formatting: {'✅ Success' if formatted_comment_result.get('is_formatted') else '❌ Failed'}")
+
             # 保存评分结果
             grading_result = GradingResult(
                 essay_id=essay_id,
@@ -94,7 +127,7 @@ class GradingService:
                 cc_analysis=dimension_results.get("CC"),
                 lr_analysis=dimension_results.get("LR"),
                 gra_analysis=dimension_results.get("GRA"),
-                overall_comment=overall_comment_result.get("text"),
+                overall_comment=final_comment,  # 使用格式化后的评语
                 improvement_suggestions=suggestions,
                 model_used=overall_comment_result.get("model_used", "basic"),
                 processing_time=processing_time
@@ -131,12 +164,47 @@ class GradingService:
         finally:
             db.close()
     
+    def _parse_ai_json_response(self, text: str) -> Dict[str, Any]:
+        """解析AI的JSON响应，处理各种格式问题"""
+        if not text:
+            return {}
+
+        try:
+            # 直接尝试解析
+            return json.loads(text)
+        except json.JSONDecodeError:
+            try:
+                # 清理文本后再次尝试
+                cleaned_text = text.strip()
+
+                # 移除markdown代码块标记
+                if cleaned_text.startswith('```json'):
+                    cleaned_text = cleaned_text[7:]
+                elif cleaned_text.startswith('```'):
+                    cleaned_text = cleaned_text[3:]
+
+                if cleaned_text.endswith('```'):
+                    cleaned_text = cleaned_text[:-3]
+
+                cleaned_text = cleaned_text.strip()
+
+                return json.loads(cleaned_text)
+            except json.JSONDecodeError as e:
+                logger.warning(f"Failed to parse AI JSON response: {e}")
+                logger.debug(f"Raw response text: {repr(text)}")
+                return {}
+
     async def _analyze_prompt(self, essay: Essay) -> Dict[str, Any]:
         """分析题目"""
         try:
             result = await ai_client.analyze_prompt(essay.title, essay.task_type)
             if result["success"]:
-                return json.loads(result["text"])
+                parsed_result = self._parse_ai_json_response(result["text"])
+                if parsed_result:
+                    return parsed_result
+                else:
+                    logger.error("Failed to parse prompt analysis JSON")
+                    return {"error": "Failed to parse prompt analysis"}
             else:
                 logger.error(f"Prompt analysis failed: {result.get('error')}")
                 return {"error": "Prompt analysis failed"}
@@ -236,15 +304,15 @@ class GradingService:
 # 全局评分服务实例
 grading_service = GradingService()
 
-def start_grading_task(essay_id: int):
+def start_grading_task(essay_id: int, use_enhanced: bool = True):
     """启动评分任务（同步包装器）"""
     import asyncio
-    
+
     try:
         # 在新的事件循环中运行异步任务
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
-        result = loop.run_until_complete(grading_service.grade_essay(essay_id))
+        result = loop.run_until_complete(grading_service.grade_essay(essay_id, use_enhanced))
         loop.close()
         return result
     except Exception as e:

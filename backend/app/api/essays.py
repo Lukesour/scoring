@@ -63,7 +63,7 @@ def submit_essay(
     db.refresh(essay)
     
     # 启动后台评分任务
-    background_tasks.add_task(start_grading_task, essay.id)
+    background_tasks.add_task(start_grading_task, essay.id, use_enhanced)
     
     return EssayResponse.model_validate(essay)
 

@@ -62,13 +62,13 @@ backend/
 ## AI模型配置
 
 ### 主模型
-- Gemma-3-27B (主要评分模型)
-- Gemini-1.5-Flash (备用)
-- Gemini-2.5-Flash-Lite (备用)
+- Gemma-3-27B-IT (主要评分模型，无限额)
+- Gemini-1.5-Flash (备用，有限额)
+- Gemini-1.5-Pro (备用)
 
 ### API配置
-- API Key: AIzaSyCoFTfqOUr9K8Lg4v-mSR_Ou63YqQyv-r0
-- 降级策略: Gemma-3-27B → Gemini-1.5-Flash → Gemini-2.5-Flash-Lite
+- API Key: AIzaSyDozL4HoGVCuuu_J9VU5BPAVKJj6FVw82A
+- 降级策略: Gemma-3-27B-IT → Gemini-1.5-Flash → Gemini-1.5-Pro
 
 ## 开发计划
 
@@ -169,11 +169,11 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # Google AI API配置
-GOOGLE_API_KEY=AIzaSyCoFTfqOUr9K8Lg4v-mSR_Ou63YqQyv-r0
+GOOGLE_API_KEY=AIzaSyDozL4HoGVCuuu_J9VU5BPAVKJj6FVw82A
 
 # AI模型配置
-PRIMARY_MODEL=gemma-3-27b
-FALLBACK_MODELS=gemini-1.5-flash,gemini-2.5-flash-lite
+PRIMARY_MODEL=gemma-3-27b-it
+FALLBACK_MODELS=gemini-1.5-flash,gemini-1.5-pro
 
 # 应用配置
 DEBUG=True

@@ -19,11 +19,13 @@ class ChartAnalysisService:
         # 配置Gemini API
         genai.configure(api_key=settings.google_api_key)
 
-        # 多模态模型优先级（按系统策略：轻量与快速优先）
-        self.model_names = [
+        # 多模态模型优先级（使用系统配置的模型列表）
+        # 注意：图表分析需要多模态模型，gemma-3-27b不支持图像，所以使用Gemini系列
+        self.model_names = [    
+            'gemini-2.0-flash-exp',
             'gemini-2.5-flash-lite',
-            'gemini-1.5-flash',
-            'gemini-2.0-flash-exp'
+            'gemini-2.5-flash',
+            'gemini-2.5-pro'           
         ]
 
         # 图表分析提示词（扩展字段：动态图/静态图、坐标轴/单位、类别、时态建议）

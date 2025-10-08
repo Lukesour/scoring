@@ -88,8 +88,14 @@ class TrainingDataAnalyzer:
             try:
                 essay_text = str(row.get('essay', ''))
                 evaluation = str(row.get('evaluation', ''))
-                band_score = row.get('band', 0)
-                
+                band_score_raw = row.get('band', 0)
+
+                # 确保band_score是数值类型
+                try:
+                    band_score = float(band_score_raw) if band_score_raw else 0
+                except (ValueError, TypeError):
+                    band_score = 0
+
                 if not essay_text or not evaluation or band_score == 0:
                     continue
                 

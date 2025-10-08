@@ -2,15 +2,28 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi import Request
+from contextlib import asynccontextmanager
 import logging
 
 from app.core.config import settings
 from app.core.database import create_tables
 from app.api import auth, essays, upload
+from app.api.v1 import ultra_improvements, comment_formatter
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# 生命周期管理
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 启动时执行
+    logger.info("Starting IELTS Essay Grading API...")
+    create_tables()
+    logger.info("Database tables created/verified")
+    yield
+    # 关闭时执行
+    logger.info("Shutting down IELTS Essay Grading API...")
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -18,7 +31,8 @@ app = FastAPI(
     description="AI-powered IELTS essay grading system with workflow-based evaluation",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # 配置CORS
@@ -63,18 +77,19 @@ app.include_router(
     tags=["Upload & OCR"]
 )
 
-# 启动事件
-@app.on_event("startup")
-async def startup_event():
-    logger.info("Starting IELTS Essay Grading API...")
-    # 创建数据库表
-    create_tables()
-    logger.info("Database tables created/verified")
+app.include_router(
+    ultra_improvements.router,
+    prefix=f"{settings.api_v1_str}/ultra-improvements",
+    tags=["Ultra Detailed Improvements"]
+)
 
-# 关闭事件
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("Shutting down IELTS Essay Grading API...")
+app.include_router(
+    comment_formatter.router,
+    prefix=f"{settings.api_v1_str}/comment-formatter",
+    tags=["Comment Formatter"]
+)
+
+# 注意：启动和关闭事件已经移到 lifespan 函数中
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,0 +1,95 @@
+{
+  "essay_id": 23,
+  "scores": {
+    "overall": 6.0,
+    "TR": 5.5,
+    "CC": 6.5,
+    "LR": 6.0,
+    "GRA": 5.5
+  },
+  "improvement_suggestions": [
+    {
+      "category": "grammar",
+      "priority": "high",
+      "description": "修正主谓一致错误：'The profits is gained' 应改为 'The profits are gained'",
+      "specific_issue": "主谓一致错误",
+      "original": "The profits is gained",
+      "improved": "The profits are gained",
+      "type": "grammar_correction"
+    },
+    {
+      "category": "spelling",
+      "priority": "high",
+      "description": "修正拼写错误：'maxmize' 应改为 'maximize'",
+      "specific_issue": "拼写错误",
+      "original": "maxmize",
+      "improved": "maximize",
+      "type": "spelling_correction"
+    },
+    {
+      "category": "spelling",
+      "priority": "high",
+      "description": "修正拼写错误：'environement' 应改为 'environment'",
+      "specific_issue": "拼写错误",
+      "original": "environement",
+      "improved": "environment",
+      "type": "spelling_correction"
+    },
+    {
+      "category": "LR",
+      "priority": "high",
+      "description": "词汇重复较多，建议使用同义词替换（当前多样性：0.42）",
+      "dimension": "LR",
+      "type": "quantitative"
+    },
+    {
+      "category": "overall",
+      "priority": "high",
+      "description": "重点提升基础写作能力，包括语法准确性、词汇使用和基本论证结构",
+      "specific_issue": "整体写作水平需要提升",
+      "target_score": 6.0,
+      "type": "overall_improvement"
+    },
+    {
+      "category": "vocabulary",
+      "priority": "medium",
+      "description": "避免词汇重复，考虑使用同义词替换：companies, individuals, clean",
+      "specific_issue": "词汇重复使用",
+      "repeated_words": [
+        "companies",
+        "individuals",
+        "clean"
+      ],
+      "type": "vocabulary_variety"
+    },
+    {
+      "category": "CC",
+      "priority": "medium",
+      "description": "建议增加连接词使用，提高文章连贯性（当前使用0个）",
+      "dimension": "CC",
+      "type": "quantitative"
+    },
+    {
+      "category": "LR",
+      "priority": "medium",
+      "description": "建议将'so'替换为更学术化的'therefore / consequently'",
+      "dimension": "LR",
+      "type": "vocabulary_upgrade"
+    },
+    {
+      "category": "LR",
+      "priority": "medium",
+      "description": "建议将'also'替换为更学术化的'in addition / additionally'",
+      "dimension": "LR",
+      "type": "vocabulary_upgrade"
+    },
+    {
+      "category": "LR",
+      "priority": "medium",
+      "description": "建议将'use'替换为更学术化的'utilize'",
+      "dimension": "LR",
+      "type": "vocabulary_upgrade"
+    }
+  ],
+  "overall_comment": "## 📋 总体评语\n总的来说，你的文章清晰地表达了你对题目的立场，并尝试用论证来支持你的观点。文章结构完整，段落主题明确，展现了一定的逻辑思维能力。然而，论证深度和细节支撑不足，词汇使用较为简单重复，语法结构也略显单一，导致文章的说服力有所欠缺。尤其需要注意的是，缺乏一个明确的结论来总结你的观点，这使得文章整体显得不够完整。建议你在写作时，更加注重论证的充分性和多样性，并积极拓展词汇量和语法结构，以提升文章的整体质量。\n\n## ✅ 主要优点\n- 清晰的立场表达：文章一开始就明确表明了你对题目的看法，并始终围绕这个立场展开论述。\n- 完整的文章结构：文章采用了标准的五段式结构，逻辑清晰，易于理解。\n- 较好的连贯性：段落之间有一定的过渡，使得文章整体比较流畅。\n\n## ⚠️ 主要不足\n- 论证深度不足：论证过程较为简单，缺乏深入的分析和有力的证据支撑。\n- 词汇重复：文章中频繁出现相同的词汇，例如“companies”、“individuals”、“pollution”等，导致表达不够丰富。\n- 结论缺失：文章缺少一个总结性的结论段，未能有效重申观点并提升文章的整体说服力。\n\n## 🎯 优先改进建议\n1. 加强论证：尝试使用更深入的分析、更具体的例子和更充分的数据来支持你的观点。\n2. 拓展词汇：学习并使用更多与环境、经济相关的学术词汇，避免重复使用相同的词语。\n3. 完善结论：在文章结尾处，重申你的观点，并总结你的主要论点，使文章更加完整和有说服力。\n\n## 📈 评分说明\n综合考虑你的文章在任务回应、连贯性、词汇和语法方面的表现，最终评分为6.0分。虽然文章展现了一定的写作能力，但论证深度、词汇多样性和语法复杂性等方面仍有提升空间。如果能在这些方面加以改进，你的写作水平将会得到显著提高。"
+}

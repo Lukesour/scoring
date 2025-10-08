@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings
 from typing import List
 import os
+from pathlib import Path
 
 class Settings(BaseSettings):
     # Database
@@ -15,13 +16,14 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
 
     # Google AI API
-    google_api_key: str = "AIzaSyCoFTfqOUr9K8Lg4v-mSR_Ou63YqQyv-r0"
+    google_api_key: str = "AIzaSyDozL4HoGVCuuu_J9VU5BPAVKJj6FVw82A"
 
     # AI Models
-    # Per system policy: primary = gemma-3-27b; fallbacks = gemini-1.5-flash, gemini-2.5-flash-lite
+    # Updated to prioritize gemma-3-27b-it over gemini-1.5-flash
+    # gemma-3-27b-it has no quota limits while gemini-1.5-flash has quota limits
     # Note: If a model name is unavailable in current provider, AI client will auto-fallback.
-    primary_model: str = "gemma-3-27b"
-    fallback_models: str = "gemini-1.5-flash,gemini-2.5-flash-lite"
+    primary_model: str = "gemma-3-27b-it"
+    fallback_models: str = "gemini-1.5-flash,gemini-1.5-pro"
 
     # Celery
     celery_broker_url: str = "redis://localhost:6379/1"
@@ -34,6 +36,15 @@ class Settings(BaseSettings):
     # API Configuration
     api_v1_str: str = "/api/v1"
     project_name: str = "IELTS Essay Grading System"
+
+    # Base directory for data files
+    @property
+    def base_dir(self) -> str:
+        """获取项目根目录"""
+        # 从当前文件位置向上找到项目根目录
+        current_file = Path(__file__)
+        # backend/app/core/config.py -> backend -> 项目根目录
+        return str(current_file.parent.parent.parent.parent)
 
     class Config:
         env_file = ".env"

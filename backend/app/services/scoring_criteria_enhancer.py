@@ -158,18 +158,25 @@ class ScoringCriteriaEnhancer:
         """分析训练数据中的评分模式"""
         try:
             if 'band' in self.training_data.columns:
-                # 分析分数分布
-                score_dist = self.training_data['band'].value_counts().sort_index()
-                self.score_patterns["training_distribution"] = score_dist.to_dict()
-                
-                # 分析高分样本特征
-                high_score_samples = self.training_data[self.training_data['band'] >= 7]
-                if not high_score_samples.empty:
-                    self.score_patterns["high_score_characteristics"] = {
-                        "count": len(high_score_samples),
-                        "percentage": len(high_score_samples) / len(self.training_data) * 100
-                    }
-                    
+                # 确保band列是数值类型
+                self.training_data['band'] = pd.to_numeric(self.training_data['band'], errors='coerce')
+
+                # 移除无效的分数值
+                valid_data = self.training_data.dropna(subset=['band'])
+
+                if not valid_data.empty:
+                    # 分析分数分布
+                    score_dist = valid_data['band'].value_counts().sort_index()
+                    self.score_patterns["training_distribution"] = score_dist.to_dict()
+
+                    # 分析高分样本特征
+                    high_score_samples = valid_data[valid_data['band'] >= 7]
+                    if not high_score_samples.empty:
+                        self.score_patterns["high_score_characteristics"] = {
+                            "count": len(high_score_samples),
+                            "percentage": len(high_score_samples) / len(valid_data) * 100
+                        }
+
         except Exception as e:
             logger.warning(f"Error analyzing training patterns: {str(e)}")
     
@@ -239,24 +246,81 @@ class ScoringCriteriaEnhancer:
         return relevant_samples
     
     def predict_score_range(self, essay_features: Dict[str, Any]) -> Tuple[float, float]:
-        """基于特征预测分数范围"""
+        """基于特征预测分数范围 - 改进版本，减少对7分的偏向"""
         try:
             word_count = essay_features.get("word_count", 0)
             paragraph_count = essay_features.get("paragraph_count", 0)
-            
-            # 基于统计模式预测
-            if word_count >= 300 and paragraph_count >= 4:
-                return (7.0, 9.0)
-            elif word_count >= 250 and paragraph_count >= 3:
-                return (6.0, 7.5)
-            elif word_count >= 200:
-                return (5.0, 6.5)
+            response_completeness = essay_features.get("response_completeness", 0.5)
+            argument_depth = essay_features.get("argument_depth", 0.5)
+
+            # 计算综合质量分数
+            quality_score = self._calculate_quality_score(
+                word_count, paragraph_count, response_completeness, argument_depth
+            )
+
+            # 基于质量分数预测范围，避免过度集中在7分
+            if quality_score >= 0.85:
+                return (8.0, 9.0)  # 高质量作文
+            elif quality_score >= 0.75:
+                return (7.5, 8.5)  # 较高质量
+            elif quality_score >= 0.65:
+                return (6.5, 7.5)  # 中上质量
+            elif quality_score >= 0.55:
+                return (6.0, 7.0)  # 中等质量
+            elif quality_score >= 0.45:
+                return (5.0, 6.5)  # 中下质量
+            elif quality_score >= 0.35:
+                return (4.0, 5.5)  # 较低质量
             else:
-                return (3.0, 5.5)
-                
+                return (3.0, 4.5)  # 低质量
+
         except Exception as e:
             logger.error(f"Error predicting score range: {str(e)}")
             return (5.0, 6.0)
+
+    def _calculate_quality_score(self, word_count: int, paragraph_count: int,
+                               response_completeness: float, argument_depth: float) -> float:
+        """计算综合质量分数"""
+        try:
+            # 词数评分 (0-1)
+            if word_count >= 350:
+                word_score = 1.0
+            elif word_count >= 300:
+                word_score = 0.9
+            elif word_count >= 250:
+                word_score = 0.7
+            elif word_count >= 200:
+                word_score = 0.5
+            elif word_count >= 150:
+                word_score = 0.3
+            else:
+                word_score = 0.1
+
+            # 段落结构评分 (0-1)
+            if paragraph_count >= 5:
+                structure_score = 1.0
+            elif paragraph_count == 4:
+                structure_score = 0.9
+            elif paragraph_count == 3:
+                structure_score = 0.6
+            elif paragraph_count == 2:
+                structure_score = 0.3
+            else:
+                structure_score = 0.1
+
+            # 综合评分，权重分配
+            quality_score = (
+                word_score * 0.25 +           # 词数权重25%
+                structure_score * 0.25 +      # 结构权重25%
+                response_completeness * 0.25 + # 任务完成度权重25%
+                argument_depth * 0.25          # 论证深度权重25%
+            )
+
+            return max(0.0, min(1.0, quality_score))
+
+        except Exception as e:
+            logger.error(f"Error calculating quality score: {str(e)}")
+            return 0.5
     
     def get_score_improvement_suggestions(self, current_score: float, target_score: float) -> List[str]:
         """获取分数提升建议"""

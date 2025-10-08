@@ -24,7 +24,7 @@ In my view, governments should support local film industries financially. In eve
 
 In conclusion, I believe that increased financial support could help to raise the quality of locally made films and allow them to compete with the foreign productions that currently dominate the market."""
     
-    print("🎬 测试9分范文评分系统")
+    print("🎬 测试9分范文评分系统 - 讲义知识点增强版")
     print("=" * 60)
     print(f"题目: {title}")
     print(f"字数: {len(content.split())} 词")

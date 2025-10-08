@@ -90,72 +90,6 @@ async def extract_text_from_image(
             detail="服务器内部错误，请稍后重试"
         )
 
-@router.post("/ocr/extract-essay")
-async def extract_essay_from_image(
-    file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user)
-) -> Dict[str, Any]:
-    """
-    从上传的图片中提取作文题目和内容
-    """
-    try:
-        # 验证文件类型
-        if file.content_type not in SUPPORTED_IMAGE_TYPES:
-            raise HTTPException(
-                status_code=400,
-                detail=f"不支持的文件类型: {file.content_type}。支持的格式: {', '.join(SUPPORTED_IMAGE_TYPES)}"
-            )
-        
-        # 读取文件内容
-        file_content = await file.read()
-        
-        # 验证文件大小
-        if len(file_content) > MAX_FILE_SIZE:
-            raise HTTPException(
-                status_code=400,
-                detail=f"文件过大。最大支持 {MAX_FILE_SIZE // (1024*1024)}MB"
-            )
-        
-        # 验证文件不为空
-        if len(file_content) == 0:
-            raise HTTPException(
-                status_code=400,
-                detail="上传的文件为空"
-            )
-        
-        # 执行OCR并智能分离题目和内容
-        result = ocr_service.extract_title_and_content(
-            image_data=file_content,
-            filename=file.filename or ""
-        )
-        
-        if not result["success"]:
-            raise HTTPException(
-                status_code=400,
-                detail=result.get("error", "OCR处理失败")
-            )
-        
-        logger.info(f"用户 {current_user.email} 成功提取作文图片，置信度: {result['confidence']}%")
-        
-        return {
-            "success": True,
-            "data": {
-                "title": result["title"],
-                "content": result["content"],
-                "confidence": result["confidence"],
-                "word_count": result["word_count"]
-            },
-            "message": "作文内容提取成功"
-        }
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"作文OCR处理异常: {str(e)}")
-        raise HTTPException(
-            status_code=500,
-            detail="服务器内部错误，请稍后重试"
-        )
 
 @router.post("/ocr/extract-title")
 async def extract_title_from_image(
@@ -374,7 +308,6 @@ async def get_ocr_info() -> Dict[str, Any]:
             "max_file_size_mb": MAX_FILE_SIZE // (1024*1024),
             "features": [
                 "中英文混合识别",
-                "智能题目内容分离",
                 "分别提取题目和内容",
                 "Task1图表分析",
                 "图片预处理优化",
